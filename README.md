@@ -2,9 +2,9 @@
 
 一个用于**项目级系统化测试与质量审计**的可复用 Agent Skill。
 
-通用项目 QA 流程 + 原生微信小程序 / 微信云开发专项测试。
+通用项目 QA 流程 + 原生微信小程序 / 微信云开发专项测试 + 受控的项目内/跨项目自进化机制。
 
-> 当前版本 **v1.2.0** ｜ [变更记录](CHANGELOG.md)
+> 当前版本 **v1.3.0** ｜ [变更记录](CHANGELOG.md)
 
 它把「跑几条测试命令、看代码有没有明显问题」升级为一条完整的测试生命周期闭环：
 
@@ -13,9 +13,16 @@
         → 测试执行 → 证据收集 → 缺陷分析 → 回归验证 → 质量门禁 → 报告交付
 ```
 
-## 解决的问题
+## 核心能力
 
-让 AI 在测试任务中最常见的四类失真得到约束：
+- **通用软件 QA**：需求追踪、风险驱动测试、测试设计与执行、缺陷、回归和质量报告。
+- **微信小程序 / CloudBase**：云函数、数据库权限、身份上下文、自动化、模拟器与真机专项。
+- **自主分阶段推进**：满足入口条件自动进入下一阶段，不要求用户逐轮提示「继续」。
+- **项目内持续迭代**：同一项目再次使用时读取历史记忆、缺陷、报告与 Resume State，检查旧问题复发与环境变化。
+- **跨项目通用知识共享（默认关闭）**：仅当用户显式配置仓库外可写目录时启用。
+- **受控 Skill 进化**：生成改进提案与 Candidate，运行能力/回归/安全评估；正式升级 Active 需要授权。
+
+## 解决的问题
 
 | 常见问题 | 本 Skill 的约束 |
 |---|---|
@@ -40,7 +47,7 @@
 
 **Fix & Verify Mode（需授权）** — 用户明确授权修复后才进入。要求：先说明改动文件与风险 → 保留修复前失败证据 → 最小修改 → 补齐回归测试 → 重跑原失败用例与关联用例 → 记录前后对比。
 
-## 自主分阶段推进（v1.2.0 起默认启用）
+## 自主分阶段推进
 
 识别到测试意图后，Skill 自行编排并推进全流程，**不需要用户逐轮说「继续」**：
 
@@ -49,13 +56,11 @@
         → 模拟器自动化 → 真机测试 → 缺陷与回归 → 质量评估 → 交付
 ```
 
-规则要点：
-
 - 每个阶段结束检查下一阶段 Entry Criteria，满足即自动继续，并更新阶段产物与进度。
-- 仅部分用例受阻时，标记 BLOCKED 后继续执行其他独立用例；工具/设备缺失记录能力缺口，不得用替代测试冒充原测试。
-- **授权门禁**照旧生效，且不因自动推进而放宽：生产云环境写入、环境 ID 不明、破坏性数据操作、真实支付/消息、代码修改、正式部署与发布，均暂停受影响操作，其余独立工作继续。
-- 运行或会话限制导致中断时保存 Resume State；恢复前先核对 Commit 与环境是否变化。
-- 需要逐阶段确认时，用户明确要求「每阶段确认」即可切换为逐阶段等待。
+- 仅部分用例受阻时标记 BLOCKED 后继续其他独立用例；工具/设备缺失记录能力缺口，不得用替代测试冒充原测试。
+- **授权门禁不因自动推进而放宽**：生产云环境写入、环境 ID 不明、破坏性数据操作、真实支付/消息、代码修改、正式部署与发布，均暂停受影响操作，其余独立工作继续。
+- 中断时保存 Resume State；恢复前先核对 Commit 与环境是否变化。
+- 需要逐阶段确认时，用户明确要求「每阶段确认」即可切换。
 
 ## 微信小程序 / 云开发专项
 
@@ -82,13 +87,28 @@
 - `miniprogram-automator` 只算模拟器 E2E，**不得称为真机测试**；`miniprogram-ci` 上传成功不代表功能通过。
 - 真实支付、真实消息、生产数据写入、生产云函数部署与正式发布均需显式授权，默认禁止。
 
-## 重要限制
+## 自进化与记忆（v1.3.0）
 
-- 模拟器自动化不等于真机测试。
-- 上传成功不等于功能测试通过。
-- 管理员权限查询成功不等于客户端数据库权限正确。
-- 未执行的用例不得标记 PASS；无法执行标记 BLOCKED。
-- 不得将密钥、令牌、openid、手机号或真实用户数据写入报告。
+三类记忆，默认互不越界：
+
+| 记忆 | 内容 | 默认位置 | 进版本库 |
+|---|---|---|---|
+| Project Memory | 单项目上下文、经验台账、已知问题、Resume State、报告 | `<项目根>/.qa-evolution/` | **否**（目录内自带 `.gitignore`，内容 `*`） |
+| Global Memory | 脱敏的跨项目通用经验 | **默认关闭**，需显式配置仓库外目录 | 否 |
+| Skill 自身 | Skill 文档、Candidate、Proposal | Skill 仓库 | 是 |
+
+位置解析遵循「项目相对 → 环境变量 → 平台标准目录」，**不绑定任何 IDE 厂商路径**：
+
+1. 项目记忆：`QA_MEMORY_PROJECT_DIR` → `<项目根>/.qa-evolution/` → 不可写则 `PERSISTENCE_BLOCKED`。
+2. 全局记忆（仅显式启用）：`QA_MEMORY_GLOBAL_DIR` → `AGENT_KNOWLEDGE_HOME/qa-evolution/global` → `$XDG_DATA_HOME` / `%LOCALAPPDATA%` 下的 `qa-evolution/global`。
+
+安全约束：
+
+- 记忆**不写入 Skill 安装目录**，也不写入任何公开仓库路径；跨机器同步由用户自建私有仓库完成，本 Skill 不执行 push。
+- 写入前守卫：`git check-ignore -q .qa-evolution` 通过且 `git ls-files .qa-evolution` 为空才写入；否则标记 `MEMORY_GUARD_FAILED` 并停止。
+- 记忆、报告不写密钥、Token、完整 openid、手机号或真实用户数据；`project_id` 用 `github.com/owner/repo` 之类标识，不用本机绝对路径。
+- 公共仓库场景 `memory/global/` 仅为结构示例，运行期不得写入。
+- 支持 `off` 模式：只输出本轮报告，不落盘（`DISABLED_BY_USER`）。
 
 ## 安装
 
@@ -107,14 +127,15 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
 ```
 
 项目级则克隆到 `<项目根>/.workbuddy/skills/project-qa-engineering`，便于随仓库分发给团队。
+其他支持 `SKILL.md` 的 Agent/IDE 同理，装入其 skills/rules 目录并按平台方式激活。
 
 ### 方式二：手动下载
 
-下载仓库 ZIP，解压后将整个目录放入 `~/.workbuddy/skills/`，确保 `SKILL.md` 位于该目录根部。
+下载仓库 ZIP，解压后将整个目录放入 skills 目录，确保 `SKILL.md` 位于该目录根部。
 
 ## 使用
 
-安装后在对话中直接提出测试意图即可触发。Skill 默认自主推进到流程结束，只在授权门禁处暂停并向你说明所需授权，例如：
+安装后在对话中直接提出测试意图即可触发。Skill 默认自主推进到流程结束，只在授权门禁处暂停：
 
 ```
 全面测试一下当前项目，生成测试报告
@@ -126,44 +147,55 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
 
 > 使用 project-qa-engineering 对当前项目执行 Audit Mode。项目是原生微信小程序，后端使用微信云开发。请先识别项目结构、云环境、测试能力和风险，不要修改业务代码，不要连接或写入生产环境。制定自动化与真机结合的测试计划，并生成 QA_PROJECT_CONTEXT.md、TEST_SELF_CHECK.md 和专项模板。
 
-Skill 会在被测项目根目录产出：
+只要一次结果、不需要记忆时，明确说「本轮记忆模式 off」。
+
+## 产物
 
 | 产物 | 作用 |
 |---|---|
-| `TEST_SELF_CHECK.md` | 本次测试主报告（通用 16 节 + 小程序/云开发专项章节） |
+| `TEST_SELF_CHECK.md` | 本次测试主报告（通用章节 + 小程序/云开发专项） |
 | `QA_PROJECT_CONTEXT.md` | 项目 QA 上下文，支持中断后恢复 |
 | `test-artifacts/` | 用例、日志、证据、覆盖率产物 |
-| `MINIPROGRAM_COMPATIBILITY.md` | 设备 / 系统 / 微信版本 / 基础库实测矩阵 |
-| `CLOUDBASE_TEST_DATA.md` | 测试身份、数据集、环境、初始化与清理策略（不含凭据） |
-| `MINIPROGRAM_RELEASE_CHECKLIST.md` | 上传、体验、审核、发布门禁 |
+| `.qa-evolution/reports/<run-id>-EVOLUTION_REPORT.md` | 本轮自进化报告（每轮一份，阶段增量追加） |
+| `.qa-evolution/{project-context,experience-ledger,known-issues,improvement-backlog,resume-state}.md` | 项目记忆（默认不入库） |
+| `MINIPROGRAM_COMPATIBILITY.md` / `CLOUDBASE_TEST_DATA.md` / `MINIPROGRAM_RELEASE_CHECKLIST.md` | 小程序专项台账（按需） |
 
 ## 目录结构
 
 ```
 .
-├── SKILL.md                                  # 主入口：角色、边界、12 节工作流与专项路由
-├── CHANGELOG.md                              # 版本变更记录
+├── SKILL.md                                  # 主入口：角色、边界、13 节工作流与专项路由
+├── VERSION                                   # Skill 版本号
+├── CHANGELOG.md
 ├── references/
-│   ├── autonomous-phase-orchestration.md     # 强制自主推进协议：阶段顺序、自动继续、门禁、Resume State
+│   ├── agent-evolution/                       # 自进化：生命周期、记忆位置、连续性、跨项目、评估治理
+│   │   ├── memory-locations.md               # 记忆位置解析、自忽略与防泄露守卫
+│   │   ├── evolution-lifecycle.md
+│   │   ├── project-continuity.md
+│   │   ├── experience-capture.md
+│   │   ├── reflection-and-diagnosis.md
+│   │   ├── cross-project-learning.md
+│   │   ├── skill-optimization.md
+│   │   ├── evaluation-and-promotion.md
+│   │   └── safety-and-governance.md
+│   ├── autonomous-phase-orchestration.md     # 自主推进协议：阶段顺序、自动继续、门禁、Resume State
 │   ├── lifecycle-and-gates.md                # 生命周期、Entry/Exit Criteria、结论判定
 │   ├── test-design-playbook.md               # 按层次的测试设计检查清单
 │   ├── execution-and-evidence.md             # 执行规范、状态定义、证据编号 EV-xxx
 │   ├── defect-and-regression.md              # 失败分类、缺陷字段、严重程度、回归策略
 │   ├── project-modes-and-resume.md           # 执行模式、分批、中断恢复、多 Agent 协作
-│   └── wechat-miniprogram/
-│       ├── miniprogram-testing.md            # 分层模型、重点测试面、风险优先级、交付物
-│       ├── automation-and-device-testing.md  # 开发者工具 E2E、CI、真机与设备矩阵
-│       ├── lifecycle-navigation-compatibility.md # 生命周期、路由、分包、缓存、兼容性
-│       ├── network-privacy-release.md        # 网络、隐私授权、审核与发布门禁
-│       └── cloudbase-testing.md              # 云函数、数据库权限、存储、身份、一致性
-└── templates/
-    ├── TEST_SELF_CHECK.template.md           # 测试报告模板（含 §17/§18 专项）
-    ├── QA_PROJECT_CONTEXT.template.md        # QA 上下文模板（含 §10/§11 专项）
-    ├── TEST_CASES.template.md                # 测试用例集模板
-    └── wechat-miniprogram/
-        ├── MINIPROGRAM_COMPATIBILITY.template.md    # 兼容性矩阵
-        ├── CLOUDBASE_TEST_DATA.template.md          # 云开发测试数据台账
-        └── MINIPROGRAM_RELEASE_CHECKLIST.template.md # 发布检查清单
+│   └── wechat-miniprogram/                   # 小程序与云开发专项（5 篇）
+├── templates/
+│   ├── TEST_SELF_CHECK.template.md
+│   ├── QA_PROJECT_CONTEXT.template.md
+│   ├── TEST_CASES.template.md
+│   ├── EVOLUTION_REPORT.template.md
+│   ├── PROJECT_EVOLUTION_BOOTSTRAP.template.md
+│   ├── MEMORY_GITIGNORE.template             # 记忆目录自忽略模板（内容 *）
+│   └── wechat-miniprogram/                   # 兼容性矩阵、云开发测试数据、发布检查清单
+├── evals/                                    # 13 条评估用例 + 评分 rubric
+├── proposals/                                # 改进提案模板
+└── memory/global/                            # Global Memory 结构示例（不在运行期写入）
 ```
 
 ## 设计原则
@@ -173,6 +205,7 @@ Skill 会在被测项目根目录产出：
 3. **风险驱动** —— 认证授权、资金交易、数据增删改、状态迁移、并发幂等等高价值区域优先。
 4. **最小权限** —— 破坏性操作、真实业务服务调用、生产环境测试均需显式授权。
 5. **不掩盖未完成** —— 阻塞项、未执行用例、遗留风险必须在报告中显式披露。
+6. **记忆不离开本地** —— 经验默认只写项目内自忽略目录；跨项目共享默认关闭；绝不写入公开仓库或 Skill 安装目录。
 
 ## 许可证
 

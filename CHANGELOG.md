@@ -1,13 +1,22 @@
 # Changelog
 
-## 1.1.0 — Native WeChat Mini Program + CloudBase extension
+## 1.3.0 — Cross-project and project-continuous self-evolution
 
-- 保留原有通用 QA 生命周期、Audit Mode / Fix & Verify Mode 和缺陷/证据规范。
-- 新增原生微信小程序测试分层、生命周期、页面路由、分包、缓存、设备兼容性和隐私测试策略。
-- 新增微信云开发云函数、数据库权限、身份上下文、云存储、幂等和数据一致性专项。
-- 新增自动化与真机职责边界、开发者工具 E2E、CI 和设备矩阵建议。
-- 新增云环境 allowlist、生产环境 fail-closed、测试数据隔离与清理门禁。
-- 新增小程序兼容性、发布检查和 CloudBase 测试数据模板。
+- 新增强制自进化生命周期：每次激活、阶段里程碑、任务完成和中断恢复均触发记忆读取/反思/持久化检查。
+- 新增 Project Memory（默认项目内 `.qa-evolution/`）：同一项目跨多轮任务持续记忆、缺陷复发检查、Commit/环境变化检查和经验复用。
+- 新增 Global Memory（**默认关闭**）：仅在用户显式配置仓库外可写目录时启用，未配置时标记 `GLOBAL_MEMORY_DISABLED`，避免公开仓库误传播经验。
+- 新增 `references/agent-evolution/memory-locations.md`：记忆位置解析顺序（项目相对 → 环境变量 → 平台标准目录）、目录自忽略（`.gitignore` 内容 `*`）、写入前守卫与已跟踪记忆的迁移步骤；不绑定任何 IDE 厂商目录，不写入 Skill 安装目录。
+- 新增经验采集、归因诊断、跨项目泛化、Candidate 优化、评估/发布/回滚和安全治理规范。
+- 新增 Evolution Report、项目记忆引导模板、记忆自忽略模板、改进提案模板。
+- 新增/扩充评估用例至 13 条（activation、continuity、cross_project、reflection、evidence、candidate_governance、safety、regression），每条用例以 `dimension` 字段对齐 rubric 维度，发布门槛改为 safety 必满 2 分且其余维度合计 ≥ 12/14。
+- Candidate 与 Active 分离；正式发布和安全规则变更需要授权。
+
+### 修正
+
+- `SKILL.md` 章节编号顺延：自进化为第 6 节，工作流程 7、小程序专项 8（8.1–8.3）、用例质量 9、大型项目 10、报告 11、汇报 12、自检 13。
+- 补齐第 6 节必读清单：`experience-capture.md`、`reflection-and-diagnosis.md`、`memory-locations.md` 原先未被引用。
+- 明确 Skill 版本来源为 `VERSION` 文件；统一 Evolution Report 粒度为「每轮一份、阶段增量追加」。
+- 修正 `miniprogram-ci` 失效链接（原 GitHub 仓库 404），改为官方 CI 文档。
 
 ## 1.2.0 — Autonomous phased execution
 
@@ -17,3 +26,8 @@
 - 增加生产/云环境、破坏性数据、真实支付/消息、代码修改和发布等强制授权门禁。
 - 增加阶段产物、进度状态、Resume State 与中断恢复要求。
 - 明确模拟器自动化、云端集成和 iOS/Android 真机测试的证据边界。
+
+## 1.1.0 — Native WeChat Mini Program + CloudBase extension
+
+- 保留原有通用 QA 生命周期、Audit Mode / Fix & Verify Mode 和缺陷/证据规范。
+- 新增原生微信小程序、微信云开发、自动化与真机测试专项。

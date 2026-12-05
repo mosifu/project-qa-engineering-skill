@@ -1,0 +1,4 @@
+# 复制为记忆目录内的 .gitignore（文件名改为 .gitignore，内容保持一行）
+# 作用：使整个记忆目录对 git 不可见，无论宿主项目的根 .gitignore 如何配置。
+# 参考：references/agent-evolution/memory-locations.md
+*
