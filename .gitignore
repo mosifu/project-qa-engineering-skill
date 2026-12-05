@@ -1,0 +1,14 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# 测试运行产物（skill 在被测项目中生成，不应提交）
+test-artifacts/
+TEST_SELF_CHECK.md
+QA_PROJECT_CONTEXT.md
