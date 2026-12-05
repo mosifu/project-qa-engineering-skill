@@ -7,7 +7,9 @@ description: >
   云数据库、云存储、开发者工具自动化与 iOS/Android 真机测试。用户提出测试整个项目、全面测试、
   项目质量审计、生成测试用例和测试报告、验证修复或执行回归测试时使用。
   默认采用 Audit Mode，只测试和记录，不擅自修改业务代码；只有用户明确授权时才进入
-  Fix & Verify Mode。普通功能开发、单纯代码生成或与测试无关的任务不主动使用。
+  Fix & Verify Mode。每次运行独立完成一轮测试：以 TEST_SELF_CHECK.md 和
+  QA_PROJECT_CONTEXT.md 作为交付与恢复依据，不保存跨轮次记忆，不修改自身规则。
+  普通功能开发、单纯代码生成或与测试无关的任务不主动使用。
 ---
 
 # Project QA Engineering
@@ -125,52 +127,7 @@ description: >
 用户明确要求“每阶段确认”时才逐阶段等待确认；否则不得在阶段边界反复询问是否继续。
 运行时或会话限制导致中断时，保存 Resume State，恢复时先核对 Commit 和环境再续跑。
 
-## 6. 通用自进化机制（强制执行，适用于每个项目）
-
-本 Skill 不仅执行 QA 工作，还必须在每次项目任务中执行经验收集、项目内持续学习、跨项目通用知识提取和改进评估。详细规则必须读取：
-- `references/agent-evolution/evolution-lifecycle.md`
-- `references/agent-evolution/memory-locations.md`（记忆位置解析、自忽略与防泄露守卫）
-- `references/agent-evolution/project-continuity.md`
-- `references/agent-evolution/experience-capture.md`
-- `references/agent-evolution/reflection-and-diagnosis.md`
-- `references/agent-evolution/cross-project-learning.md`
-- `references/agent-evolution/skill-optimization.md`
-- `references/agent-evolution/evaluation-and-promotion.md`
-- `references/agent-evolution/safety-and-governance.md`
-
-### 6.1 每次激活必须执行
-1. 识别当前项目唯一标识、仓库根目录、当前 Git Commit/分支及工作区状态；不确定时明确标记，不自行猜测。
-2. 读取 Skill 版本（`VERSION` 文件；缺失时读取 `SKILL.md` frontmatter 并标记版本未知）、可访问的 Global Memory、当前项目的 `.qa-evolution/` 项目记忆和最近一次 Resume State。
-3. 将历史经验作为待验证的建议，而不是项目事实；检查其适用范围、验证状态和失效条件。
-4. 建立本轮执行记录，关联项目、任务/阶段、Skill 版本、Commit 和时间。
-
-### 6.2 执行期间必须收集
-记录重要失败、返工、漏测、误报、测试脚本问题、工具/环境限制、人工干预、有效模式及新风险。每条经验必须区分事实、推断和建议，并保留可验证证据引用；不得复制密钥、令牌、真实个人数据或不必要的专有业务内容。
-
-### 6.3 每个阶段和任务结束必须执行
-1. 增量更新当前项目 `.qa-evolution/` 中的执行日志、项目经验和待办/恢复状态；若目录不可写，标记 `PERSISTENCE_BLOCKED` 并给出可复制的报告内容。
-2. 每个阶段把阶段小节追加到本轮报告；任务或项目交付前汇总为 `.qa-evolution/reports/<run-id>-EVOLUTION_REPORT.md`（每轮一份，阶段内容增量追加，不得静默覆盖历史报告）。
-3. 判断经验属于项目特有、可跨项目复用、Skill 缺陷、工具缺陷、环境问题、需求歧义或执行错误。
-4. 对通用经验执行去重、冲突检查和适用范围评估；仅当 Global Memory 已显式配置且可写时才写入，保留来源和证据；未配置时标记 `GLOBAL_MEMORY_DISABLED`，通用经验留在本轮报告。
-5. 写入前执行记忆守卫：确认记忆目录已被 git 忽略且未被跟踪（见 `references/agent-evolution/memory-locations.md`）；未通过则停止写入并报告。
-6. 判断是否创建 Skill 改进提案；没有充分证据时记录观察项，不为追求“进化”而修改规则。
-7. 汇报本轮是否实际写入项目记忆、共享记忆和 Candidate；失败项必须明确披露。
-
-### 6.4 项目内持续迭代
-同一个项目再次使用本 Skill 时，必须读取该项目历史 QA 上下文、经验、缺陷/回归记录、未完成项和上次报告；比较本轮与历史 Commit/环境，复用仍有效的用例与经验，检查旧缺陷是否复发，并更新项目内趋势。项目记忆默认放在项目根目录的 `.qa-evolution/`（自带 `*` 规则的 `.gitignore`，默认不进版本库），与 Global Memory 分离。
-
-### 6.5 跨项目共享（默认关闭）
-Global Memory 默认不启用，避免开源副本或公共仓库误传播经验。仅当用户显式配置可写的仓库外目录时启用，解析顺序：环境变量 `QA_MEMORY_GLOBAL_DIR`；`AGENT_KNOWLEDGE_HOME/qa-evolution/global`；平台标准数据目录（Linux/macOS 的 `$XDG_DATA_HOME` 或 `~/.local/share`，Windows 的 `%LOCALAPPDATA%`）。
-
-不得把任何 IDE 厂商专有目录作为唯一位置，不得写入 Skill 安装目录，也不得把公共仓库内的 `memory/global/` 当作共享位置。未配置或不可写时标记 `GLOBAL_MEMORY_DISABLED`，通用经验留在本轮报告并提示如何配置。
-
-### 6.6 自动化边界
-经验收集、报告生成、项目记忆更新、通用经验候选整理和离线评估可在授权范围内自动执行。生成 Candidate 可自动执行；覆盖 Active Skill、正式发布版本、改变安全门禁/系统指令、安装工具或执行高风险外部操作必须获得明确授权。不得因“自进化”绕过 Audit Mode 或任何既有安全门禁。
-
-### 6.7 强制完成检查
-结束前必须检查：本轮是否有 Evolution Report；项目记忆是否更新或说明无法更新；是否检查 Global Memory；是否判断是否需要 Skill Proposal；是否记录持久化路径、Skill 版本、Commit 和阻塞。任何未完成项都必须如实标记，不得把计划写成已完成。
-
-## 7. 工作流程
+## 6. 工作流程
 
 按以下阶段执行。大型项目可以分批，但不能悄悄缩小范围。
 
@@ -337,7 +294,7 @@ FLAKY、BLOCKED、NOT RUN、NOT APPLICABLE 单独统计，不计入该分母，�
 
 报告结构和模板参照 `templates/TEST_SELF_CHECK.template.md`。大型项目应分模块增量更新，不要等全部测试结束才首次写报告。
 
-## 8. 微信小程序与微信云开发专项路由
+## 7. 微信小程序与微信云开发专项路由
 
 当项目被确认是原生微信小程序时，必须读取并应用：
 - `references/autonomous-phase-orchestration.md`：自主阶段编排、门禁、微信小程序 A–E 阶段和断点恢复。
@@ -349,7 +306,7 @@ FLAKY、BLOCKED、NOT RUN、NOT APPLICABLE 单独统计，不计入该分母，�
 当项目使用微信云开发（检测到 `wx.cloud`、`cloudfunctions/`、云数据库或云存储配置，或用户明确说明）时，还必须读取：
 - `references/wechat-miniprogram/cloudbase-testing.md`
 
-### 8.1 专项环境安全门禁
+### 7.1 专项环境安全门禁
 
 - 动态测试前必须识别并记录当前云环境 ID/别名、AppID、构建配置和测试账号类别。
 - 必须配置允许测试的云环境 ID allowlist；当前环境无法确认、allowlist 未配置或命中生产环境时，停止所有写操作。
@@ -359,7 +316,7 @@ FLAKY、BLOCKED、NOT RUN、NOT APPLICABLE 单独统计，不计入该分母，�
 - 客户端提交的 openid、用户 ID、角色、价格和业务状态均是不可信输入；检查云函数是否从可信调用上下文取得身份并进行资源级授权。
 - 真实支付、真实消息、生产数据写入、生产云函数部署和正式发布均需要显式授权；默认禁止。
 
-### 8.2 自动化与真机职责分离
+### 7.2 自动化与真机职责分离
 
 - 单元测试覆盖纯 JS/TS 逻辑和可隔离的云函数业务逻辑。
 - 云开发集成测试必须使用专用测试云环境，验证真实云函数、数据库、存储和权限。
@@ -368,11 +325,11 @@ FLAKY、BLOCKED、NOT RUN、NOT APPLICABLE 单独统计，不计入该分母，�
 - 项目核心用户旅程至少应有模拟器自动化和真机抽样两种证据；无法执行时标记 BLOCKED。
 - `miniprogram-ci` 的构建/预览/上传成功不代表页面 E2E、云端业务或真机验证通过。
 
-### 8.3 微信云开发专项报告
+### 7.3 微信云开发专项报告
 
 在 `TEST_SELF_CHECK.md` 中单独报告云函数、数据库权限、数据一致性、云存储、身份/资源归属、测试环境隔离和测试数据清理结果。模板参照 `templates/wechat-miniprogram/`。
 
-## 9. 测试用例最低质量要求
+## 8. 测试用例最低质量要求
 
 每条用例应有：
 - 唯一用例 ID；
@@ -391,7 +348,7 @@ FLAKY、BLOCKED、NOT RUN、NOT APPLICABLE 单独统计，不计入该分母，�
 
 用例应明确、可执行、可判定，避免重复或无验证价值的用例。关键用例需审查断言是否真正能够识别目标错误。
 
-## 10. 大型项目与中断恢复
+## 9. 大型项目与中断恢复
 
 大型项目按模块或业务域分批执行。每批结束：
 1. 更新 `TEST_SELF_CHECK.md`；
@@ -409,7 +366,7 @@ FLAKY、BLOCKED、NOT RUN、NOT APPLICABLE 单独统计，不计入该分母，�
 - 由主 QA Agent 审查重复项、证据和最终结论；
 - 不因并行执行而默认覆盖完整。
 
-## 11. 最终报告要求
+## 10. 最终报告要求
 
 `TEST_SELF_CHECK.md` 至少包含：
 1. 测试摘要；
@@ -433,7 +390,7 @@ FLAKY、BLOCKED、NOT RUN、NOT APPLICABLE 单独统计，不计入该分母，�
 
 证据文件使用稳定编号，例如 `EV-001`，并在报告中引用相对路径。不得将敏感凭据写入文档。
 
-## 12. 最终汇报格式
+## 11. 最终汇报格式
 
 向用户简明汇报：
 - 项目功能模块数和功能点数；
@@ -454,7 +411,7 @@ FLAKY、BLOCKED、NOT RUN、NOT APPLICABLE 单独统计，不计入该分母，�
 - 无法测试的功能；
 - 仍存在不确定性的结论。
 
-## 13. 回答前自检
+## 12. 回答前自检
 
 提交最终结果前确认：
 - 是否梳理了所有可识别功能？

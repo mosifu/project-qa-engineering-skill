@@ -12,7 +12,3 @@ desktop.ini
 test-artifacts/
 TEST_SELF_CHECK.md
 QA_PROJECT_CONTEXT.md
-
-# Agent 记忆：默认不入库（防御性忽略，运行时记忆应放在被测项目内或仓库外）
-.qa-evolution/
-qa-evolution/

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0 — 移除自进化层，回归单一职责
+
+- 定位收敛：只做一件事——按固定流程完成一次项目测试，回答「功能是否完整、是否存在缺陷」，产出可追溯证据与结论。
+- 移除自进化相关内容：`references/agent-evolution/`（9 篇）、`evals/`、`proposals/`、`memory/global/`、`templates/EVOLUTION_REPORT.template.md`、`templates/PROJECT_EVOLUTION_BOOTSTRAP.template.md`、`templates/MEMORY_GITIGNORE.template`。
+- 移除项目记忆与跨项目共享：不再生成 `.qa-evolution/`，不再读取全局记忆，不再做跨轮经验沉淀。
+- `SKILL.md` 删除第 6 节「通用自进化机制」，章序回归 1–12（工作流程 6、小程序专项 7、用例质量 8、大型项目 9、报告 10、汇报 11、自检 12）。
+- `README.md` 重写：新增「定位」与「不做的事」，删除自进化与记忆章节。
+- 保留并继续生效：自主分阶段推进、小程序/CloudBase 专项门禁、证据纪律、Audit / Fix & Verify 双模式、三级产物报告。
+
+说明：1.3.0 的自进化机制未对外发布，本次直接以 1.4.0 收敛；历史记录按实保留，不做改写。
+
 ## 1.3.0 — Cross-project and project-continuous self-evolution
 
 - 新增强制自进化生命周期：每次激活、阶段里程碑、任务完成和中断恢复均触发记忆读取/反思/持久化检查。
