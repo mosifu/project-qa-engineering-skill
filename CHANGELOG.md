@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1 — 决策台账口径统一
+
+- 修复 v2.0.0 内部不一致：独立 playbook（尤其对抗审查）运行时不写 decision.tsv，而 SKILL 要求非平凡决策记账。
+- `SKILL.md` §6 路由规则新增第 4 条：任何非平凡运行（含独立 playbook）记决策台账；快速只读审查最少两行（路由 + 降级/Skipped）。
+- `references/predicate-and-decision-log.md` §4 明确台账适用范围；唯一豁免为无裁量决策的纯问答，须声明理由。
+- `references/adversarial-review.md` 新增 §8 决策台账要求；`templates/ADVERSARIAL_REVIEW.template.md` 增加台账指针。
+- 来源：v1.4/v2.0 盲测第 1 轮（skill-eval）发现 T1 的 2 个 v2.0 run 未生成 decision.tsv。
+
 ## 2.0.0 — 全量借鉴 pstack 工程方法论 + 任意智能体能力协商
 
 来源：GitHub `cursor/plugins` 仓库 `pstack/` 插件（poteto，MIT）。逐项裁决（采纳/适配/选用/不适用+理由）见 `references/pstack-provenance.md`。

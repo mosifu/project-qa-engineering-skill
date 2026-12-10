@@ -4,7 +4,7 @@
 
 通用项目 QA 流程 + 原生微信小程序 / 微信云开发专项测试 + 任意智能体能力协商。
 
-> 当前版本 **v2.0.0** ｜ [变更记录](CHANGELOG.md) ｜ [pstack 借鉴来源映射](references/pstack-provenance.md)
+> 当前版本 **v2.0.1** ｜ [变更记录](CHANGELOG.md) ｜ [pstack 借鉴来源映射](references/pstack-provenance.md)
 
 它把「跑几条测试命令、看代码有没有明显问题」升级为一条完整的测试生命周期闭环：
 

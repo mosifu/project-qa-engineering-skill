@@ -34,6 +34,7 @@
 路径 `test-artifacts/decision.tsv`，模板见 `templates/DECISION_LOG.template.tsv`。列：ts / phase / decision / why / evidence / result。
 
 - 每个非平凡决策一行：路由选择、降级、Skipped、谓词变更、缺陷归属、修复取舍、丢弃的尝试；
+- **范围**：所有 playbook（含 adversarial-review / reproduction-standard / performance-audit 等独立叶）的每次非平凡运行都必须写台账；快速只读审查最少两行（路由 + 降级/Skipped）。唯一豁免：无任何裁量决策的纯问答，且须在报告中声明豁免理由；
 - **append-only**：写错用新行 supersede（引用旧行 ts），不改不删历史行；
 - run 结束对账：对照会话日志（能力允许时）或证据文件逐行审计真实性；虚构/漏记行补记并标注；
 - 对账结果进 TEST_SELF_CHECK §19；无会话日志能力时降级为自查并声明。

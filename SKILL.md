@@ -177,6 +177,7 @@ description: >
 1. 匹配后把所选 playbook 的步骤**逐字**复制进 todo 工具；无 todo 工具时在回复内维护编号清单（capability-negotiation §2.4）。
 2. 委派子代理（并行分片、对抗审查、source wave）按 `references/delegation-playbook.md` 的简报合同执行。
 3. 自主推进与门禁按 `references/autonomous-phase-orchestration.md`：前置满足自动继续，授权门禁只暂停受影响操作，其余继续。
+4. 任何非平凡运行（含独立 playbook）都在 `test-artifacts/decision.tsv` 记决策台账；快速只读审查最少记路由与降级/Skipped 两行（predicate-and-decision-log.md §4）。
 
 ## 7. 微信小程序与微信云开发专项路由
 
