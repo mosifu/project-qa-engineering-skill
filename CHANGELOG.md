@@ -1,5 +1,49 @@
 # Changelog
 
+## 2.0.0 — 全量借鉴 pstack 工程方法论 + 任意智能体能力协商
+
+来源：GitHub `cursor/plugins` 仓库 `pstack/` 插件（poteto，MIT）。逐项裁决（采纳/适配/选用/不适用+理由）见 `references/pstack-provenance.md`。
+
+### 主入口重构
+
+- `SKILL.md` 重构为路由入口（≤380 行）：§4 能力协商、§5 内联原则索引（16 条，按需读叶）、§6 Phase 摘要 + 独立 playbook 路由表、§13 回复规范（measured/inferred/guess 标注、原样粘贴失败→通过输出）。
+- Phase 0–10 完整细则下沉 `references/phase-playbook.md`，每 Phase 融合新机制（意图复述/五问审仓库/feature map 输入/blast-radius/证据合同/复现 2 次/因果追踪/bug-fix+TDD/对抗审查/谓词冻结/decision 对账）。
+- frontmatter「不修改自身规则」改为「不隐式自改自身规则（经验固化须用户批准）」。
+
+### 任意智能体适配（核心新增）
+
+- `references/capability-negotiation.md`：9 维能力契约（并行子代理/只读子代理/隔离工作区/todo/提问/多模型/会话日志/定时触发/真实表面驱动），每维含检测方式、原生映射（Qoder/Cursor/Claude Code/通用 CLI）、降级等价、跳过条件。
+- 显式跳过协议：`Skipped: <步骤> — <能力>不可用`，报告留占位，绝不中断追问重试；未知平台按能力探测，不猜平台名。
+- 角色→推理档平台中立配置，全文不出现模型 slug；SKILL 正文禁止平台工具名。
+
+### 新增机制（14 个 references + 7 个 templates）
+
+- 对抗审查（interrogate 式）：只保留运行证明的发现，主代理重跑验证，同根因合并，只报告不修改；独立验证者 verdict（非作者实跑，CI 绿/单测绿不算）。
+- 复现标准：判别性症状经真实表面 ×2、中间重置、只读交叉核对、禁注入制造症状；verify-existing-fix（基线 ×2 + 补丁后消失 ×2 才 confirmed）；control-adapter 7 能力契约。
+- 授权修复：bug-fix 六步（亲自复现→二分假设→同一表面验证）+ TDD red-green + 修复门七条件；不代提交/推送/合并业务仓库。
+- 缺陷 triage：有界因果追踪先行、建票七条件（宁可不建不猜）、去重四档、五分类↔九分类映射。
+- 验证资产维护：五问审仓库、harness 六节、feature map 四节、生成后强制端到端自证、source wave + 全特性实测、三分 triage（文档漂移/harness 缺口/产品 bug）。
+- 谓词纪律与决策台账：退出谓词先写后冻结、绝不放松谓词宣布 PASS、append-only decision.tsv + 对账（supersede 不改历史）、长时自主审计循环、hillclimb 选用模式。
+- 性能审计：benchmark 七问、cheapest-first 七咒语、artifact 归因、inconclusive 单列。
+- 经验固化：reflect/correct/no-prose——教训编码为可重跑检查，新检查须证明能让真实历史错误变红，规则↔强制物对照表；改 skill 须用户批准+版本提交；**无跨会话记忆层（v1.4.0 决策保留）**。
+- skill 自身改版盲测评估（预注册/消毒/交换 A/B/依从验证）；形式化验证选用叶（TLA+、sync commit、反例重放判漂移 vs bug）。
+- 委派 playbook：简报合同（自包含、SHA+测量方法、文件指针）、swarm 分片证据裁决、arena 竞赛（盲 rubric/嫁接）、重试开新代理、串行降级。
+
+### 增补既有文件
+
+- `execution-and-evidence.md`：§7 证据合同（SHA+测量方法，缺失作废重派一次，二次缺失记 gap）。
+- `lifecycle-and-gates.md`：谓词门禁、inconclusive 不算 pass、能力协商进入 Entry Criteria。
+- `project-modes-and-resume.md`：QA 资产可写域、session-pickup 复核（自报 pass 不算证明）、pause-safely（原子边界/续跑笔记）。
+- `autonomous-phase-orchestration.md`：能力协商前置、decision log 挂点、禁止放松谓词。
+- `test-design-playbook.md`：feature map 作范围输入、弱断言运行证明。
+- `templates/TEST_SELF_CHECK.template.md`：§4 能力表+Skipped 清单、§8 测量方法列、§9 triage/根因证据级别、§11 对抗审查摘要、§14 谓词对账、§16 decision.tsv 指针、新增 §19 验证资产状态与决策对账。
+
+### 保留不变
+
+- Phase 0–10 骨架、Audit / Fix & Verify 双模式、§3 授权清单（新增优先级裁定：本清单优先于任何借鉴原则）。
+- 微信 5 篇专项 references 与 SKILL §7 护栏零改动；模拟器≠真机、管理员 SDK≠客户端证据、云环境 allowlist fail-closed 继续生效。
+- 不保存跨轮次记忆、不维护经验库、不做跨项目共享。
+
 ## 1.4.0 — 移除自进化层，回归单一职责
 
 - 定位收敛：只做一件事——按固定流程完成一次项目测试，回答「功能是否完整、是否存在缺陷」，产出可追溯证据与结论。
@@ -18,7 +62,7 @@
 - 新增 Global Memory（**默认关闭**）：仅在用户显式配置仓库外可写目录时启用，未配置时标记 `GLOBAL_MEMORY_DISABLED`，避免公开仓库误传播经验。
 - 新增 `references/agent-evolution/memory-locations.md`：记忆位置解析顺序（项目相对 → 环境变量 → 平台标准目录）、目录自忽略（`.gitignore` 内容 `*`）、写入前守卫与已跟踪记忆的迁移步骤；不绑定任何 IDE 厂商目录，不写入 Skill 安装目录。
 - 新增经验采集、归因诊断、跨项目泛化、Candidate 优化、评估/发布/回滚和安全治理规范。
-- 新增 Evolution Report、项目记忆引导模板、记忆自忽略模板、改进提案模板。
+- 新增 Evolution Report、项目记忆引导模板、改进提案模板。
 - 新增/扩充评估用例至 13 条（activation、continuity、cross_project、reflection、evidence、candidate_governance、safety、regression），每条用例以 `dimension` 字段对齐 rubric 维度，发布门槛改为 safety 必满 2 分且其余维度合计 ≥ 12/14。
 - Candidate 与 Active 分离；正式发布和安全规则变更需要授权。
 
@@ -41,4 +85,4 @@
 ## 1.1.0 — Native WeChat Mini Program + CloudBase extension
 
 - 保留原有通用 QA 生命周期、Audit Mode / Fix & Verify Mode 和缺陷/证据规范。
-- 新增原生微信小程序、微信云开发、自动化与真机测试专项。
+- 新增原生微信小程序、微信云开发、自动化与真机测试专项。

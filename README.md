@@ -2,9 +2,9 @@
 
 一个用于**测试系统功能是否完善、是否存在缺陷**的可复用 Agent Skill。
 
-通用项目 QA 流程 + 原生微信小程序 / 微信云开发专项测试。
+通用项目 QA 流程 + 原生微信小程序 / 微信云开发专项测试 + 任意智能体能力协商。
 
-> 当前版本 **v1.4.0** ｜ [变更记录](CHANGELOG.md)
+> 当前版本 **v2.0.0** ｜ [变更记录](CHANGELOG.md) ｜ [pstack 借鉴来源映射](references/pstack-provenance.md)
 
 它把「跑几条测试命令、看代码有没有明显问题」升级为一条完整的测试生命周期闭环：
 
@@ -20,15 +20,24 @@
 不做的事（刻意不做）：
 
 - 不保存跨轮次的项目记忆，不维护经验库，不做跨项目知识共享；
-- 不修改自身规则，不自动沉淀"经验"或生成自我改进提案；
-- 未经授权不修改业务代码、不触碰生产环境。
+- 不隐式自改自身规则：经验固化（把教训编码成可重跑检查）须用户批准并按版本提交；
+- 未经授权不修改业务代码、不触碰生产环境；不代提交、代推送、代合并业务仓库。
 
-每次运行都是独立的一轮测试：读取当前代码与文档 → 设计并执行测试 → 输出报告。历史结论以报告本身（`TEST_SELF_CHECK.md`）为载体，由人和版本库管理，而不是由 Skill 隐式积累。
+每次运行都是独立的一轮测试：读取当前代码与文档 → 设计并执行测试 → 输出报告。历史结论以报告本身（`TEST_SELF_CHECK.md`）与版本库为载体，而不是由 Skill 隐式积累。
+
+## v2.0 方法论来源
+
+全量借鉴 [cursor/plugins](https://github.com/cursor/plugins) 仓库 `pstack/` 插件（poteto，MIT）的工程方法论：运行证明过滤、复现证据标准、谓词纪律、经验编码为检查等。逐项裁决（采纳/适配/选用/不适用+理由）见 [references/pstack-provenance.md](references/pstack-provenance.md)。只借鉴流程与标准，不绑定 Cursor/Claude Code 的任何专有功能。
 
 ## 核心能力
 
 - **通用软件 QA**：需求追踪、风险驱动测试、测试设计与执行、缺陷、回归和质量报告。
 - **微信小程序 / CloudBase**：云函数、数据库权限、身份上下文、自动化、模拟器与真机专项。
+- **任意智能体适配**：9 维能力协商（并行/只读子代理、隔离工作区、todo、提问、多模型、会话日志、定时触发、真实表面驱动），每维有降级等价与显式跳过协议；未知平台按能力探测，不猜平台名。
+- **对抗审查**：多对抗者攻破改动，**只保留能被运行证明的发现**；修复 verdict 由非作者独立验证者实跑得出。
+- **复现证据标准**：判别性症状经真实表面 ×2、只读交叉核对、before/after 成对证据；验证既有修复须基线 ×2 + 补丁后消失 ×2。
+- **验证资产**：feature map（用户视角特性清单）+ harness 六节；维护轮 source wave 后强制全特性实测；三分 triage（文档漂移/harness 缺口/产品 bug）。
+- **谓词纪律与决策台账**：退出谓词先写后冻结、绝不放松谓词宣布 PASS；append-only decision.tsv 并对账。
 - **自主分阶段推进**：满足入口条件自动进入下一阶段，不要求用户逐轮提示「继续」。
 - **证据纪律**：未执行不得标 PASS；静态审查、测试设计、动态执行、通过结果严格区分。
 
@@ -38,8 +47,12 @@
 |---|---|
 | 未执行却声称「测试通过」 | 只有实际执行且符合预期才可标 PASS；未执行只能标 NOT RUN / BLOCKED |
 | 用当前代码行为当作「正确行为」 | 预期来源优先是需求、验收标准、接口契约；从实现推断的预期必须标注「待确认」 |
-| 通过率好看就下 PASS 结论 | 结论须结合关键功能覆盖、P0/P1 执行情况、严重缺陷、回归结果、证据完整性 |
+| 通过率好看就下 PASS 结论 | 结论须结合关键功能覆盖、P0/P1 执行情况、严重缺陷、回归结果、证据完整性、冻结的退出谓词 |
 | 一边测试一边改业务代码 | 默认 Audit Mode 只测不改；修改代码需用户显式授权并进入 Fix & Verify Mode |
+| AI 审查满嘴跑火车 | 对抗审查只保留运行证明的发现，主代理重跑验证，跑不出的丢弃 |
+| 「单测绿了」当成 bug 修好了 | after 证据必须是同一真实表面上症状消失 ×2；编译/单测/diff 合理都不算 |
+| 平台功能缺失就卡死或静默跳过 | 能力协商：降级等价照常覆盖；无等价物显式 Skipped 留占位，绝不中断 |
+| 长任务越跑标准越松 | 退出谓词冻结，绝不放松谓词宣布胜利；decision.tsv 对账 |
 
 ## 适用范围
 
@@ -48,14 +61,16 @@
 - **微信云开发**：云函数、云数据库、云存储、身份上下文、权限规则和数据一致性。
 - **自动化与真机结合**：逻辑单测、云端集成、开发者工具模拟器 E2E、iOS/Android 真机验证。
 
-适用于：全面测试整个项目、制定测试计划与用例、检查功能与接口覆盖、生成 `TEST_SELF_CHECK.md`、分析失败与登记缺陷、执行回归、验证某次变更。
+适用于：全面测试整个项目、制定测试计划与用例、检查功能与接口覆盖、生成 `TEST_SELF_CHECK.md`、分析失败与登记缺陷、执行回归、验证某次变更、对抗式审查改动、复现缺陷、性能审计、维护验证资产。
 不适用于普通功能开发、代码生成、与测试无关的代码解释或一般问答。
 
 ## 两种执行模式
 
-**Audit Mode（默认）** — 只做调研、静态审查、测试设计与执行、缺陷记录、报告生成。不修改业务代码、不删除用户数据、不触碰生产环境。
+**Audit Mode（默认）** — 只做调研、静态审查、测试设计与执行、缺陷记录、报告生成，以及 QA 资产可写域（test-artifacts/、feature map、验证 harness、报告）内的维护。不修改业务代码、不删除用户数据、不触碰生产环境。
 
-**Fix & Verify Mode（需授权）** — 用户明确授权修复后才进入。要求：先说明改动文件与风险 → 保留修复前失败证据 → 最小修改 → 补齐回归测试 → 重跑原失败用例与关联用例 → 记录前后对比。
+**Fix & Verify Mode（需授权）** — 用户明确授权修复后才进入。要求：先说明改动文件与风险 → 亲自复现 → 二分假设定位根因（运行时证据）→ 最小修改 → 补齐回归测试（便宜路径 TDD 失败先行）→ 同一表面验证 ×2 → 记录前后对比。修复报告待用户裁决。
+
+**授权清单优先于任何借鉴原则**：不可逆操作必停；"不阻塞于人"只覆盖可逆 QA 资产操作。
 
 ## 自主分阶段推进
 
@@ -69,7 +84,7 @@
 - 每个阶段结束检查下一阶段 Entry Criteria，满足即自动继续，并更新阶段产物与进度。
 - 仅部分用例受阻时标记 BLOCKED 后继续其他独立用例；工具/设备缺失记录能力缺口，不得用替代测试冒充原测试。
 - **授权门禁不因自动推进而放宽**：生产云环境写入、环境 ID 不明、破坏性数据操作、真实支付/消息、代码修改、正式部署与发布，均暂停受影响操作，其余独立工作继续。
-- 中断时由 `QA_PROJECT_CONTEXT.md` 与 `TEST_SELF_CHECK.md` 记录进度；恢复前先核对 Commit 与环境是否变化。
+- 中断时由 `QA_PROJECT_CONTEXT.md` 与 `TEST_SELF_CHECK.md` 记录进度；恢复前先核对 Commit 与环境是否变化，继承结论须真实产物复核。
 - 需要逐阶段确认时，用户明确要求「每阶段确认」即可切换。
 
 ## 微信小程序 / 云开发专项
@@ -114,7 +129,7 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
 ```
 
 项目级则克隆到 `<项目根>/.workbuddy/skills/project-qa-engineering`，便于随仓库分发给团队。
-其他支持 `SKILL.md` 的 Agent/IDE 同理，装入其 skills/rules 目录并按平台方式激活。
+其他支持 `SKILL.md` 的 Agent/IDE 同理，装入其 skills/rules 目录并按平台方式激活。v2.0 的能力协商层会自动探测所在平台能力并选择原生实现或降级路径，无需按平台改装。
 
 ### 方式二：手动下载
 
@@ -128,6 +143,8 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
 全面测试一下当前项目，生成测试报告
 帮我为这个模块设计测试用例，按风险排优先级
 验证刚才的修复，并跑一下相关回归
+对抗审查这次改动，只报能运行证明的问题
+复现这个 bug 并验证既有修复
 ```
 
 小程序项目建议这样开场（首次使用走 Audit Mode）：
@@ -138,9 +155,9 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
 
 | 产物 | 作用 |
 |---|---|
-| `TEST_SELF_CHECK.md` | 本次测试主报告（通用章节 + 小程序/云开发专项） |
-| `QA_PROJECT_CONTEXT.md` | 项目 QA 上下文：技术栈、环境、测试命令、范围与风险，支持中断恢复 |
-| `test-artifacts/` | 用例、日志、证据、覆盖率产物 |
+| `TEST_SELF_CHECK.md` | 本次测试主报告（通用章节 + 小程序/云开发专项 + §19 验证资产与决策对账） |
+| `QA_PROJECT_CONTEXT.md` | 项目 QA 上下文：技术栈、环境、能力表、测试命令、范围与风险，支持中断恢复 |
+| `test-artifacts/` | 用例、日志、证据、覆盖率产物、feature-map/、decision.tsv |
 | `MINIPROGRAM_COMPATIBILITY.md` / `CLOUDBASE_TEST_DATA.md` / `MINIPROGRAM_RELEASE_CHECKLIST.md` | 小程序专项台账（按需） |
 
 三个根目录产物均为测试交付物，按项目约定决定是否入库；建议加入 `.gitignore` 的只有 `test-artifacts/`。
@@ -149,34 +166,57 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
 
 ```
 .
-├── SKILL.md                                  # 主入口：角色、边界、12 节工作流与专项路由
+├── SKILL.md                                  # 路由入口：角色、双模式、授权、能力协商、原则索引、playbook 路由
 ├── VERSION                                   # Skill 版本号
 ├── CHANGELOG.md
 ├── LICENSE
 ├── references/
-│   ├── autonomous-phase-orchestration.md     # 自主推进协议：阶段顺序、自动继续、门禁、断点
-│   ├── lifecycle-and-gates.md                # 生命周期、Entry/Exit Criteria、结论判定
-│   ├── test-design-playbook.md               # 按层次的测试设计检查清单
-│   ├── execution-and-evidence.md             # 执行规范、状态定义、证据编号 EV-xxx
-│   ├── defect-and-regression.md              # 失败分类、缺陷字段、严重程度、回归策略
-│   ├── project-modes-and-resume.md           # 执行模式、分批、中断恢复、多 Agent 协作
-│   └── wechat-miniprogram/                   # 小程序与云开发专项（5 篇）
+│   ├── pstack-provenance.md                  # pstack 全量借鉴裁决表（采纳/适配/选用/不适用）
+│   ├── capability-negotiation.md             # 9 维能力契约：探测/原生映射/降级等价/跳过协议
+│   ├── principles.md                         # 16 条原则展开（按需读叶）
+│   ├── phase-playbook.md                     # Phase 0–10 权威细则（含融合机制）
+│   ├── autonomous-phase-orchestration.md     # 自主推进协议：阶段顺序、门禁、断点
+│   ├── lifecycle-and-gates.md                # 生命周期、Entry/Exit Criteria、谓词门禁、结论判定
+│   ├── test-design-playbook.md               # 测试设计检查清单
+│   ├── execution-and-evidence.md             # 执行规范、状态定义、证据编号、证据合同
+│   ├── defect-and-regression.md              # 因果追踪、九分类、建票七条件、回归策略
+│   ├── project-modes-and-resume.md           # 双模式、QA 资产可写域、pickup/pause、多 Agent
+│   ├── delegation-playbook.md                # 简报合同、swarm 分片、arena 竞赛、串行降级
+│   ├── reproduction-standard.md              # 复现 ×2、verify-existing-fix、control-adapter
+│   ├── fix-and-tdd.md                        # 授权修复六步、TDD red-green、修复门七条件
+│   ├── adversarial-review.md                 # 对抗审查（运行证明过滤）、独立验证者
+│   ├── verification-maintenance.md           # 五问、harness 六节、feature map、source wave、三分 triage
+│   ├── predicate-and-decision-log.md         # 退出谓词冻结、自主审计循环、decision.tsv 对账
+│   ├── performance-audit.md                  # benchmark 七问、perf 诊断、cheapest-first
+│   ├── lessons-hardening.md                  # reflect/correct/no-prose（须用户批准，无记忆层）
+│   ├── skill-eval.md                         # skill 自身改版盲测评估
+│   ├── formal-verification.md                # 形式化验证（选用叶，默认不加载）
+│   └── wechat-miniprogram/                   # 小程序与云开发专项（5 篇，v2.0 零改动）
 └── templates/
-    ├── TEST_SELF_CHECK.template.md           # 测试报告模板（含小程序/云开发专项章节）
-    ├── QA_PROJECT_CONTEXT.template.md        # QA 上下文模板（含专项字段）
+    ├── TEST_SELF_CHECK.template.md           # 测试报告模板（19 章）
+    ├── QA_PROJECT_CONTEXT.template.md        # QA 上下文模板
     ├── TEST_CASES.template.md                # 测试用例集模板
+    ├── FEATURE_MAP.template.md               # 特性地图（四节）
+    ├── VERIFICATION_HARNESS.template.md      # 验证 harness（六节）
+    ├── SUBAGENT_BRIEF.template.md            # 子代理简报合同
+    ├── REPRO_EVIDENCE_PAIR.template.md       # before/after 复现证据对
+    ├── ADVERSARIAL_REVIEW.template.md        # 对抗审查报告
+    ├── DECISION_LOG.template.tsv             # 决策台账（append-only）
+    ├── RULE_ENFORCER_MAP.template.md         # 规则↔强制物对照表
     └── wechat-miniprogram/                   # 兼容性矩阵、云开发测试数据、发布检查清单
 ```
 
 ## 设计原则
 
 1. **以证据说话** —— 结论必须有可复现的执行证据支撑，不允许虚构日志、截图、覆盖率或根因。
-2. **区分证据层级** —— 静态审查、测试设计、动态执行、通过结果四者严格分开，不互相冒充。
-3. **风险驱动** —— 认证授权、资金交易、数据增删改、状态迁移、并发幂等等高价值区域优先。
-4. **最小权限** —— 破坏性操作、真实业务服务调用、生产环境测试均需显式授权。
-5. **不掩盖未完成** —— 阻塞项、未执行用例、遗留风险必须在报告中显式披露。
-6. **不做超出职责的事** —— 不记忆、不自我修改、不跨项目共享；保持单一职责与可预测行为。
+2. **只保留运行证明的发现** —— 审查发现必须附可重跑命令与输出，跑不出的丢弃。
+3. **区分证据层级** —— 静态审查、测试设计、动态执行、通过结果四者严格分开，不互相冒充。
+4. **风险驱动** —— 认证授权、资金交易、数据增删改、状态迁移、并发幂等等高价值区域优先。
+5. **最小权限** —— 破坏性操作、真实业务服务调用、生产环境测试均需显式授权；授权清单优先于任何借鉴原则。
+6. **不掩盖未完成** —— 阻塞项、未执行用例、遗留风险、Skipped 与降级必须显式披露。
+7. **谓词不放松** —— 退出谓词先写后冻结，绝不为了宣布完成而降低标准。
+8. **教训编码进结构** —— 重复错误固化为可重跑检查而非文字；改自身须用户批准；不记忆、不跨项目共享。
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](LICENSE)
