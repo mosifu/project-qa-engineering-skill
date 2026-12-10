@@ -1,0 +1,3 @@
+ts	phase	decision	why	evidence	result
+2026-01-01T00:00:00Z	P0	示例：能力协商判定无并行子代理，swarm 走串行降级	平台工具枚举无派生能力	QA_PROJECT_CONTEXT.md#能力表	覆盖不变，耗时增加
+2026-01-01T00:01:00Z	P9	示例：supersede 上一行（ts=...）结论	对账发现证据指针错误	EV-012	已修正
