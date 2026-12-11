@@ -39,6 +39,7 @@
 - E2E 测试：
 - 覆盖率工具：
 - CI 工作流：
+- 每日测试可视化：`test-artifacts/visual-report/YYYY-MM-DD.html`（run JSON 在 `runs/YYYY-MM-DD/`）
 
 ## 8. 外部依赖与限制
 

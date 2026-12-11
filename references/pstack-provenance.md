@@ -5,7 +5,7 @@
 裁决总规则：
 - 只借鉴流程与标准，不绑定任何平台工具名或模型 slug；平台差异全部收敛在 `capability-negotiation.md`。
 - 本 skill §3 授权清单优先于任何借鉴原则；不可逆操作必停。
-- 微信领域内容（references/wechat-miniprogram/ 5 篇与 §7 护栏）零改动，仅被新文件单向引用。
+- 微信领域内容（references/wechat-miniprogram/ 5 篇与 §7 护栏）不作为 pstack 机制改写对象；v2.1 仅按测试可视化需求补充截图证据要求。
 
 ## 一、核心执行机制
 
@@ -13,8 +13,8 @@
 |---|---|---|
 | poteto-mode 单入口路由（playbook 匹配→步骤逐字进 todo；无匹配→figure-it-out 现场设计） | 采纳 | SKILL.md §6 |
 | 内联原则索引（名称+触发场景一行，按需读叶，只引用真读过的原则） | 采纳 | SKILL.md §5 + principles.md |
-| 回复规范（短陈述句；论断标 measured/inferred/guess；能自己跑的检查不交给人） | 采纳（源自 unslop 思想） | SKILL.md §13 |
-| 自治边界（可逆直接做、不可逆必停、允许直言反对） | 采纳，受 §3 授权清单约束 | SKILL.md §3/§13 |
+| 回复规范（短陈述句；论断标 measured/inferred/guess；能自己跑的检查不交给人） | 采纳（源自 unslop 思想） | SKILL.md §14 |
+| 自治边界（可逆直接做、不可逆必停、允许直言反对） | 采纳，受 §3 授权清单约束 | SKILL.md §3/§14 |
 | 子代理委派（简报自包含、传文件指针不传内容、重试开新代理带前任报告、主线只留摘要） | 采纳 | delegation-playbook.md |
 | arena 同题竞赛（盲 rubric、跨厂商评委、父代理复核、败者嫁接 1-2 亮点、平局取更小方案） | 适配：跨厂商评委按多模型能力降级为多视角 persona | delegation-playbook.md |
 | swarm 分片并行（完成谓词、简报含精确 SHA+测量方法、缺失作废重派一次、二次缺失记 gap 不算通过） | 采纳 | delegation-playbook.md + execution-and-evidence.md |

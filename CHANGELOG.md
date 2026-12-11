@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.0 — 每日测试可视化 HTML
+
+- 新增 `## 10. 测试可视化`：每个有动态测试执行的日历日生成一个按天聚合的自包含 HTML；最终报告、最终汇报和回答前自检均要求给出当日 HTML 路径。
+- 章节顺延：最终报告 §11、最终汇报 §12、自检 §13、回复规范 §14；`references/performance-audit.md` 与 `references/pstack-provenance.md` 的现行引用已同步。
+- 新增零依赖生成器 `scripts/render-test-visual-report.js`：严格校验 run JSON，合并同日多轮测试，把截图转 data URI 内嵌，支持 `--project / --date / --runs-dir / --out / --template / --project-name / --check`。
+- 新增 `references/test-visualization.md`：定义 `test-artifacts/visual-report/YYYY-MM-DD.html`、`runs/YYYY-MM-DD/<runId>.json`、证据字段、截图规范、生成命令和验收清单。
+- 新增 `templates/TEST_VISUAL_RUN.template.json` 与 `templates/TEST_VISUAL_REPORT.template.html`：功能卡固定包含前置条件、操作步骤、预期/实际结果、状态、证据与缺陷 ID。
+- 生成器对日期不匹配、缺证据文件、非法状态/优先级、重复 featureId/runId、空 run 目录直接报错；25MB 告警、50MB 上限在写文件前失败。
+- 汇总截图数按唯一截图文件统计；可选 `defectId` / 证据 `id` 允许空字符串。
+- 更新 `references/execution-and-evidence.md`：证据目录加入 `visual-report/`，新增「测试截图」与「测试可视化」章节。
+- 更新小程序自动化指南：涉及 tabBar、底部导航、系统权限弹窗或 IDE 布局时，必须保留完整模拟器/Full Mode 窗口截图，并标注截图范围。
+- 更新 `templates/TEST_SELF_CHECK.template.md` §16.1 与 `templates/QA_PROJECT_CONTEXT.template.md` 测试资产清单；README 补充生成命令、产物和目录结构。
+
 ## 2.0.1 — 决策台账口径统一
 
 - 修复 v2.0.0 内部不一致：独立 playbook（尤其对抗审查）运行时不写 decision.tsv，而 SKILL 要求非平凡决策记账。
@@ -14,7 +27,7 @@
 
 ### 主入口重构
 
-- `SKILL.md` 重构为路由入口（≤380 行）：§4 能力协商、§5 内联原则索引（16 条，按需读叶）、§6 Phase 摘要 + 独立 playbook 路由表、§13 回复规范（measured/inferred/guess 标注、原样粘贴失败→通过输出）。
+- `SKILL.md` 重构为路由入口（≤380 行）：§4 能力协商、§5 内联原则索引（16 条，按需读叶）、§6 Phase 摘要 + 独立 playbook 路由表、§13 回复规范（v2.1 起顺延为 §14；measured/inferred/guess 标注、原样粘贴失败→通过输出）。
 - Phase 0–10 完整细则下沉 `references/phase-playbook.md`，每 Phase 融合新机制（意图复述/五问审仓库/feature map 输入/blast-radius/证据合同/复现 2 次/因果追踪/bug-fix+TDD/对抗审查/谓词冻结/decision 对账）。
 - frontmatter「不修改自身规则」改为「不隐式自改自身规则（经验固化须用户批准）」。
 

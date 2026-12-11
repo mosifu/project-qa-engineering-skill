@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-11-2257-recognition-pending",
+  "date": "2026-12-11",
+  "startedAt": "2026-12-11T22:57:15+08:00",
+  "finishedAt": "2026-12-11T23:08:54+08:00",
+  "mode": "Audit Mode",
+  "verdict": "PASS",
+  "branch": "codex/architecture-refactor",
+  "commit": "7d9d305",
+  "environment": "微信开发者工具 / iPhone 12/13 Pro / 云环境测试实例",
+  "summary": "识花待确认与先留在遇见链路",
+  "notes": "本 run 的截图来自当前构建，提交范围为 e897edd..7d9d305。",
+  "features": [
+    {
+      "featureId": "RECOGNIZE-PENDING-01",
+      "module": "识花",
+      "name": "识别结果标题与先留在遇见出口",
+      "priority": "P0",
+      "status": "PASS",
+      "preconditions": "识别成功并返回 3 个候选花名",
+      "steps": [
+        "在识花页选择一张真实花朵照片并等待识别完成",
+        "检查结果区标题、引导语和底部按钮",
+        "点击「不确定？先留在遇见」",
+        "核对图鉴切换到遇见页签，且没有重复创建记录"
+      ],
+      "expected": "标题明确说明这是 AI 给出的可能性；点击次级出口只跳转，不重复写入遇见记录。",
+      "actual": "标题显示「AI 给出 3 个可能」；图鉴遇见页出现「疑似花菱草 / 待确认 / 1 张待整理」。",
+      "defectId": "",
+      "evidence": [
+        {
+          "id": "EV-20261211-001",
+          "type": "screenshot",
+          "path": "test-artifacts/verify-recognize-result.png",
+          "caption": "识别结果页：3 个候选、引导语与「先留在遇见」"
+        },
+        {
+          "id": "EV-20261211-002",
+          "type": "screenshot",
+          "path": "test-artifacts/verify-album-encounter-tab.png",
+          "caption": "图鉴遇见页：测试照片进入待整理组"
+        }
+      ]
+    }
+  ]
+}

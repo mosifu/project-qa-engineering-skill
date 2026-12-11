@@ -4,13 +4,13 @@
 
 通用项目 QA 流程 + 原生微信小程序 / 微信云开发专项测试 + 任意智能体能力协商。
 
-> 当前版本 **v2.0.1** ｜ [变更记录](CHANGELOG.md) ｜ [pstack 借鉴来源映射](references/pstack-provenance.md)
+> 当前版本 **v2.1.0** ｜ [变更记录](CHANGELOG.md) ｜ [pstack 借鉴来源映射](references/pstack-provenance.md)
 
 它把「跑几条测试命令、看代码有没有明显问题」升级为一条完整的测试生命周期闭环：
 
 ```
 项目理解 → 测试范围 → 风险评估 → 测试设计 → 环境准备
-        → 测试执行 → 证据收集 → 缺陷分析 → 回归验证 → 质量门禁 → 报告交付
+        → 测试执行 → 证据收集 → 缺陷分析 → 回归验证 → 质量门禁 → 报告交付 → 测试可视化
 ```
 
 ## 定位
@@ -40,6 +40,7 @@
 - **谓词纪律与决策台账**：退出谓词先写后冻结、绝不放松谓词宣布 PASS；append-only decision.tsv 并对账。
 - **自主分阶段推进**：满足入口条件自动进入下一阶段，不要求用户逐轮提示「继续」。
 - **证据纪律**：未执行不得标 PASS；静态审查、测试设计、动态执行、通过结果严格区分。
+- **测试可视化**：按天聚合 run JSON，把功能、操作步骤、结果与截图生成一个单文件自包含 HTML。
 
 ## 解决的问题
 
@@ -147,6 +148,12 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
 复现这个 bug 并验证既有修复
 ```
 
+生成某天的测试可视化：
+
+```bash
+node <skill>/scripts/render-test-visual-report.js --project . --date 2026-12-11
+```
+
 小程序项目建议这样开场（首次使用走 Audit Mode）：
 
 > 使用 project-qa-engineering 对当前项目执行 Audit Mode。项目是原生微信小程序，后端使用微信云开发。请先识别项目结构、云环境、测试能力和风险，不要修改业务代码，不要连接或写入生产环境。制定自动化与真机结合的测试计划，并生成 QA_PROJECT_CONTEXT.md、TEST_SELF_CHECK.md 和专项模板。
@@ -158,6 +165,7 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
 | `TEST_SELF_CHECK.md` | 本次测试主报告（通用章节 + 小程序/云开发专项 + §19 验证资产与决策对账） |
 | `QA_PROJECT_CONTEXT.md` | 项目 QA 上下文：技术栈、环境、能力表、测试命令、范围与风险，支持中断恢复 |
 | `test-artifacts/` | 用例、日志、证据、覆盖率产物、feature-map/、decision.tsv |
+| `test-artifacts/visual-report/YYYY-MM-DD.html` | 当日测试可视化：功能、操作步骤、预期/实际结果与内嵌截图 |
 | `MINIPROGRAM_COMPATIBILITY.md` / `CLOUDBASE_TEST_DATA.md` / `MINIPROGRAM_RELEASE_CHECKLIST.md` | 小程序专项台账（按需） |
 
 三个根目录产物均为测试交付物，按项目约定决定是否入库；建议加入 `.gitignore` 的只有 `test-artifacts/`。
@@ -179,6 +187,7 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
 │   ├── lifecycle-and-gates.md                # 生命周期、Entry/Exit Criteria、谓词门禁、结论判定
 │   ├── test-design-playbook.md               # 测试设计检查清单
 │   ├── execution-and-evidence.md             # 执行规范、状态定义、证据编号、证据合同
+│   ├── test-visualization.md                 # 按天 HTML、run JSON、截图与验收规范
 │   ├── defect-and-regression.md              # 因果追踪、九分类、建票七条件、回归策略
 │   ├── project-modes-and-resume.md           # 双模式、QA 资产可写域、pickup/pause、多 Agent
 │   ├── delegation-playbook.md                # 简报合同、swarm 分片、arena 竞赛、串行降级
@@ -191,7 +200,9 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
 │   ├── lessons-hardening.md                  # reflect/correct/no-prose（须用户批准，无记忆层）
 │   ├── skill-eval.md                         # skill 自身改版盲测评估
 │   ├── formal-verification.md                # 形式化验证（选用叶，默认不加载）
-│   └── wechat-miniprogram/                   # 小程序与云开发专项（5 篇，v2.0 零改动）
+│   └── wechat-miniprogram/                   # 小程序与云开发专项（5 篇）
+├── scripts/
+│   └── render-test-visual-report.js          # 零依赖日报生成器
 └── templates/
     ├── TEST_SELF_CHECK.template.md           # 测试报告模板（19 章）
     ├── QA_PROJECT_CONTEXT.template.md        # QA 上下文模板
@@ -203,6 +214,8 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
     ├── ADVERSARIAL_REVIEW.template.md        # 对抗审查报告
     ├── DECISION_LOG.template.tsv             # 决策台账（append-only）
     ├── RULE_ENFORCER_MAP.template.md         # 规则↔强制物对照表
+    ├── TEST_VISUAL_RUN.template.json         # 单轮 run JSON 模板
+    ├── TEST_VISUAL_REPORT.template.html      # 自包含日报 HTML 模板
     └── wechat-miniprogram/                   # 兼容性矩阵、云开发测试数据、发布检查清单
 ```
 
@@ -216,6 +229,7 @@ git clone https://github.com/mosifu/project-qa-engineering-skill.git `
 6. **不掩盖未完成** —— 阻塞项、未执行用例、遗留风险、Skipped 与降级必须显式披露。
 7. **谓词不放松** —— 退出谓词先写后冻结，绝不为了宣布完成而降低标准。
 8. **教训编码进结构** —— 重复错误固化为可重跑检查而非文字；改自身须用户批准；不记忆、不跨项目共享。
+9. **截图可核验** —— 每日 HTML 只呈现当前 run 的真实截图；缺失证据必须明示，不得用占位图或旧图补足。
 
 ## 许可证
 

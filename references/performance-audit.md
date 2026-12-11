@@ -33,4 +33,4 @@
 - 性能测试环境/负载/目标指标不明确 → 不执行，标 BLOCKED；
 - 不得用开发机空载单次运行冒充生产性能结论；
 - 资源占用（CPU/内存/泄漏）与响应时间分开报告；
-- 所有数字标注 measured/inferred/guess（SKILL §13）。
+- 所有数字标注 measured/inferred/guess（SKILL §14）。

@@ -55,7 +55,14 @@ test-artifacts/
 ├── test-cases/
 ├── test-evidence/
 ├── test-logs/
-└── coverage/
+├── coverage/
+└── visual-report/
+    ├── YYYY-MM-DD.html                 # 当日唯一自包含 HTML
+    ├── runs/
+    │   └── YYYY-MM-DD/
+    │       └── <runId>.json            # 每轮测试一个事实源文件
+    └── evidence/
+        └── YYYY-MM-DD/                 # 可选：日志、命令输出、补充截图
 ```
 
 每条关键用例引用一个或多个证据编号，并记录相对路径。证据必须真实存在、可读取。不能编造截图、日志或命令输出。
@@ -101,3 +108,28 @@ test-artifacts/
 4. 主线只保留摘要与证据指针，原始 payload 落盘（principles.md §8）。
 
 单代理串行执行时同样适用：每批执行记录必须含 SHA 与命令，缺项不得标 PASS。
+## 8. 测试截图
+
+截图是证据，不是装饰。保存截图时遵守：
+
+- 只使用当前构建、当前测试轮次产生的截图；不得用旧截图冒充本次结果。
+- 截图前等待页面稳定、目标选择器出现或断言状态成立，避免骨架屏、加载中、半张图和错误弹窗遮挡。
+- 截图必须真实存在、可读取、非空、非纯色；保存后至少人工打开确认一次。
+- 页面截图要覆盖断言所需的完整视口。涉及 tabBar、底部导航、系统权限弹窗、IDE 布局时，必须同时保留完整模拟器或 Full Mode 主窗口截图，并在说明中写清范围。
+- 截图命名建议 `YYYYMMDD-HHmm-<slug>.png`，原图保留在证据目录，不覆盖历史失败截图。
+- 截图中不得出现密码、Token、openid、手机号、地址等敏感信息；需要展示时先脱敏。
+- 失败证据优先保留首次失败状态；重试成功不能替代失败记录。
+
+## 9. 测试可视化
+
+每个有动态测试执行的日历日必须生成一个按天聚合的自包含 HTML：
+
+- 路径：`test-artifacts/visual-report/YYYY-MM-DD.html`；
+- 输入：`test-artifacts/visual-report/runs/YYYY-MM-DD/<runId>.json`；
+- 生成：`node <skill>/scripts/render-test-visual-report.js --project <project> --date YYYY-MM-DD`；
+- 同一天多轮测试只重新生成同一 HTML；
+- 每个功能项必须记录功能、操作步骤、预期/实际结果、状态、证据截图或日志、缺陷 ID；
+- 缺截图时明确写“无截图证据”，不得用占位图或旧图补足；
+- HTML 是证据可视化，不替代 `TEST_SELF_CHECK.md`；最终报告必须引用当日 HTML。
+
+完整结构、校验规则和验收清单见 [test-visualization.md](test-visualization.md)。

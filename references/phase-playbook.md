@@ -59,12 +59,13 @@ SKILL.md §6 是路由摘要；本文件是各 Phase 的完整步骤。执行某
 2. 按风险优先级执行：P0 → P1 → P2 → P3。
 3. 每批完成后更新用例状态、证据索引、缺陷清单和进度。
 4. 关键结果保存命令、退出码、日志、请求响应、数据库状态、截图或覆盖率报告。
-5. 测试脚本必须有有效断言；仅运行代码或检查进程启动不代表功能通过。
-6. 对失败用例保留首次失败证据。
-7. 偶发失败受控复现；不得只保留重试成功结果。缺陷级复现按 reproduction-standard.md：判别性症状经真实表面出现 2 次、中间重置状态、只读状态交叉核对。
-8. 不允许将未执行的测试标记为 PASS。
-9. 并行分片时执行 swarm 证据合同（delegation-playbook.md）：每份简报含精确 Commit SHA 与测量方法；回报缺 SHA/方法作废重派一次，二次缺失记 gap，gap 不算通过。
-10. 统一状态：PASS 实际执行且符合预期 / FAIL 实际执行且不符合预期 / BLOCKED 环境权限依赖无法执行 / NOT RUN 尚未执行 / NOT APPLICABLE 确认不适用 / FLAKY 重复执行不稳定未定原因。
+5. 每批完成后把本轮结果写入 `test-artifacts/visual-report/runs/<date>/<runId>.json`，并重新生成当日测试可视化 HTML（SKILL §10）。
+6. 测试脚本必须有有效断言；仅运行代码或检查进程启动不代表功能通过。
+7. 对失败用例保留首次失败证据。
+8. 偶发失败受控复现；不得只保留重试成功结果。缺陷级复现按 reproduction-standard.md：判别性症状经真实表面出现 2 次、中间重置状态、只读状态交叉核对。
+9. 不允许将未执行的测试标记为 PASS。
+10. 并行分片时执行 swarm 证据合同（delegation-playbook.md）：每份简报含精确 Commit SHA 与测量方法；回报缺 SHA/方法作废重派一次，二次缺失记 gap，gap 不算通过。
+11. 统一状态：PASS 实际执行且符合预期 / FAIL 实际执行且不符合预期 / BLOCKED 环境权限依赖无法执行 / NOT RUN 尚未执行 / NOT APPLICABLE 确认不适用 / FLAKY 重复执行不稳定未定原因。
 
 ## Phase 6：缺陷分析
 
@@ -105,4 +106,4 @@ SKILL.md §6 是路由摘要；本文件是各 Phase 的完整步骤。执行某
 2. 同名报告已存在时先阅读并保留有价值的历史记录；区分测试轮次，不得静默覆盖。
 3. 报告结构参照 templates/TEST_SELF_CHECK.template.md；大型项目分模块增量更新，不要等全部结束才首次写报告。
 4. decision.tsv 对账（predicate-and-decision-log.md）：对照会话日志/证据文件审计台账真实性；错行用新行 supersede，不改历史。
-5. Skipped 清单与降级声明汇总进报告 §4；验证资产状态（clean/changed/blocked）进报告 §19。
+5. Skipped 清单与降级声明汇总进报告 §4；验证资产状态（clean/changed/blocked）进报告 §19。6. 生成或更新当日 `test-artifacts/visual-report/YYYY-MM-DD.html`，在报告 §16.1 和最终汇报中给出路径；HTML 只做证据呈现，不替代 TEST_SELF_CHECK.md。
